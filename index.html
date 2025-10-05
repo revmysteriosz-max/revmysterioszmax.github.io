@@ -1,0 +1,213 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Metamorphism Flashcards</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:flex;align-items:center;justify-content:center;padding:20px;background:#f4f6f8}
+    .card{width:720px;max-width:96vw;background:white;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.08);padding:28px}
+    h1{font-size:20px;margin:0 0 8px}
+    .meta{font-size:13px;color:#556;padding-bottom:12px}
+    .question{font-size:18px;margin:12px 0 18px}
+    .choices{display:flex;flex-direction:column;gap:10px}
+    .choice{padding:12px;border-radius:8px;border:1px solid #e3e7ea;cursor:pointer;background:#fff}
+    .choice.selected{border-color:#2b6ef6;background:#eef5ff}
+    .choice.correct{border-color:#2aa65b;background:#e9fbef}
+    .choice.wrong{border-color:#e05555;background:#fff5f5}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+    .btn{padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.primary{background:#2b6ef6;color:white}
+    .btn.ghost{background:transparent;border:1px solid #d6dbe1}
+    .progress{font-size:13px;color:#445}
+    .result{padding:18px;border-radius:10px;background:#f8fafb;margin-top:14px}
+    footer{font-size:12px;color:#667;margin-top:10px;text-align:right}
+    @media(max-width:420px){.question{font-size:16px}.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Metamorphism and Rock Deformation, Flashcards</h1>
+    <div class="meta">Answer the question. Select one choice. Click Submit.</div>
+    <div id="app">
+      <div id="progress" class="progress">Question 1 of 50</div>
+      <div id="q" class="question">Loading</div>
+      <div id="choices" class="choices"></div>
+      <div class="actions">
+        <div>
+          <button id="submit" class="btn primary">Submit</button>
+          <button id="next" class="btn ghost" style="display:none">Next</button>
+        </div>
+        <div id="score" class="progress">Score 0</div>
+      </div>
+      <div id="resultArea"></div>
+    </div>
+    <footer>Use arrow keys to pick. Press Enter to submit.</footer>
+  </main>  <script>
+    const questions = [
+      {q:'What does the word metamorphism mean in Greek?',choices:['Fire and stone','Change and form','Heat and pressure','Rock and time'],a:1},
+      {q:'What is the parent rock of a metamorphic rock called?',choices:['Batholith','Lava','Magma','Protolith'],a:3},
+      {q:'Which factors mainly cause metamorphism?',choices:['Water and wind','Temperature and pressure','Sunlight and air','Gravity and time'],a:1},
+      {q:'Does the protolith melt into magma during metamorphism?',choices:['Yes it melts','No it changes without melting','Only if pressure is low','Only at the surface'],a:1},
+      {q:'What type of metamorphism occurs when rocks are deeply buried under sediments?',choices:['Contact','Regional','Burial','Dynamic'],a:2},
+      {q:'What type of metamorphism occurs over large areas during mountain building?',choices:['Contact','Regional','Burial','Dynamic'],a:1},
+      {q:'What type of metamorphism happens at subduction zones with high pressure and low temperature?',choices:['Contact','Regional','Subduction','Dynamic'],a:2},
+      {q:'Which metamorphism is high temperature and low pressure?',choices:['Burial','Contact','Dynamic','Regional'],a:1},
+      {q:'Which metamorphism happens along fault zones due to shear stress?',choices:['Contact','Dynamic','Burial','Subduction'],a:1},
+      {q:'Which rock forms when limestone undergoes metamorphism?',choices:['Slate','Marble','Gneiss','Quartzite'],a:1},
+      {q:'Slate is formed from which protolith?',choices:['Limestone','Shale','Sandstone','Basalt'],a:1},
+      {q:'Which metamorphic rocks are banded?',choices:['Non-foliated','Foliated','Igneous','Sedimentary'],a:1},
+      {q:'Which metamorphic rocks are not banded?',choices:['Foliated','Non-foliated','Igneous','Sedimentary'],a:1},
+      {q:'Gneiss, slate, and schist are examples of which type?',choices:['Non-foliated','Foliated','Igneous','Sedimentary'],a:1},
+      {q:'Marble and quartzite are examples of which type?',choices:['Foliated','Non-foliated','Igneous','Sedimentary'],a:1},
+      {q:'What rock forms when crystals stretch into thin ribbons under dynamic metamorphism?',choices:['Hornfels','Mylonite','Marble','Quartzite'],a:1},
+      {q:'What is the small area around magma intrusion called?',choices:['Abyss','Aureole','Fold','Fault'],a:1},
+      {q:'Which metamorphism is linked to convergent plate boundaries?',choices:['Contact','Regional','Burial','Dynamic'],a:1},
+      {q:'True or False: Subduction metamorphism has low pressure and high temperature',choices:['True','False'],a:1},
+      {q:'True or False: Contact metamorphism is caused by magma intrusion',choices:['True','False'],a:0},
+      {q:'What is the force applied per unit area on a rock called?',choices:['Strain','Stress','Pressure only','Friction'],a:1},
+      {q:'What is the deformation caused by stress called?',choices:['Strain','Stress','Fold','Fault'],a:0},
+      {q:'What type of stress pushes rocks together?',choices:['Tensional','Shear','Compressive','Confining'],a:2},
+      {q:'What type of stress pulls rocks apart?',choices:['Compressive','Tensional','Shear','Confining'],a:1},
+      {q:'What type of stress slides rocks past each other?',choices:['Tensional','Shear','Compressive','Confining'],a:1},
+      {q:'What type of stress acts equally from all directions?',choices:['Shear','Tensional','Compressive','Confining'],a:3},
+      {q:'Rocks deform by folding under what kind of pressure?',choices:['Low confining pressure','High confining pressure','No pressure','Only heat'],a:1},
+      {q:'Rocks near the surface under low pressure usually break by',choices:['Folding','Fracturing and faulting','Melting','Stretching'],a:1},
+      {q:'Rocks deep within the crust under high pressure usually deform by',choices:['Fracturing','Folding','Melting','Erosion'],a:1},
+      {q:'What deformation lets rocks stretch then return to original shape?',choices:['Ductile','Elastic','Irreversible','Plastic'],a:1},
+      {q:'What deformation bends rocks permanently without breaking?',choices:['Elastic','Ductile','Brittle','None'],a:1},
+      {q:'What deformation breaks rocks permanently?',choices:['Elastic','Ductile','Irreversible','All'],a:2},
+      {q:'Which type is also called brittle deformation?',choices:['Elastic','Ductile','Irreversible','Plastic'],a:2},
+      {q:'Which type is common during folding?',choices:['Elastic','Ductile','Brittle','None'],a:1},
+      {q:'Which type happens during faulting?',choices:['Ductile','Brittle','Elastic','Plastic'],a:1},
+      {q:'Name one factor that affects how rocks deform',choices:['Confining pressure','Color','Taste','Time of day'],a:0},
+      {q:'What happens to rock strength when water is present?',choices:['Increases','Decreases','No change','Becomes metal'],a:1},
+      {q:'At high temperature, rocks become more',choices:['Brittle','Ductile','Harder','Transparent'],a:1},
+      {q:'True or False: High strain rate makes rocks fracture more easily',choices:['True','False'],a:0},
+      {q:'What is the bending of rocks called?',choices:['Folding','Faulting','Fracture','Erosion'],a:0},
+      {q:'What is the upfold in rocks called?',choices:['Syncline','Anticline','Fault','Fracture'],a:1},
+      {q:'What is the downfold in rocks called?',choices:['Anticline','Syncline','Fault','Strike-slip'],a:1},
+      {q:'Folding usually happens at what boundary?',choices:['Divergent','Transform','Convergent','All'],a:2},
+      {q:'Which landform is commonly created by folding?',choices:['Mountains','Valleys','Trenches','Plains'],a:0},
+      {q:'What is the process of breaking and moving rocks called?',choices:['Folding','Erosion','Faulting','Metamorphism'],a:2},
+      {q:'What is a simple crack without movement called?',choices:['Fault','Fold','Fracture','Trench'],a:2},
+      {q:'Which fault is caused by tension where the hanging wall moves down?',choices:['Reverse fault','Normal fault','Strike-slip fault','Thrust fault'],a:1},
+      {q:'Which fault is caused by compression where the hanging wall moves up?',choices:['Normal fault','Reverse fault','Strike-slip fault','Transform fault'],a:1},
+      {q:'Which fault happens when rocks slide past each other?',choices:['Normal fault','Reverse fault','Strike-slip fault','Oblique fault'],a:2}
+    ]
+
+    let index = 0
+    let score = 0
+    let selected = null
+    const qEl = document.getElementById('q')
+    const choicesEl = document.getElementById('choices')
+    const progressEl = document.getElementById('progress')
+    const scoreEl = document.getElementById('score')
+    const submitBtn = document.getElementById('submit')
+    const nextBtn = document.getElementById('next')
+    const resultArea = document.getElementById('resultArea')
+
+    function render() {
+      const item = questions[index]
+      progressEl.textContent = `Question ${index + 1} of ${questions.length}`
+      qEl.textContent = item.q
+      choicesEl.innerHTML = ''
+      selected = null
+      resultArea.innerHTML = ''
+      submitBtn.style.display = 'inline-block'
+      nextBtn.style.display = 'none'
+      item.choices.forEach((c, i) => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'choice'
+        btn.textContent = c
+        btn.dataset.index = i
+        btn.addEventListener('click', () => selectChoice(btn))
+        choicesEl.appendChild(btn)
+      })
+    }
+
+    function selectChoice(btn) {
+      Array.from(choicesEl.children).forEach(ch => ch.classList.remove('selected'))
+      btn.classList.add('selected')
+      selected = Number(btn.dataset.index)
+    }
+
+    function submit() {
+      if (selected === null) return
+      const item = questions[index]
+      Array.from(choicesEl.children).forEach((ch, i) => {
+        ch.classList.remove('selected')
+        if (i === item.a) ch.classList.add('correct')
+        if (i === selected && selected !== item.a) ch.classList.add('wrong')
+      })
+      if (selected === item.a) score += 1
+      scoreEl.textContent = `Score ${score}`
+      submitBtn.style.display = 'none'
+      nextBtn.style.display = 'inline-block'
+      showResult(item)
+    }
+
+    function showResult(item) {
+      resultArea.innerHTML = ''
+      const div = document.createElement('div')
+      div.className = 'result'
+      const correctText = item.choices[item.a]
+      div.textContent = `Answer: ${correctText}`
+      resultArea.appendChild(div)
+    }
+
+    function next() {
+      index += 1
+      if (index >= questions.length) return showFinal()
+      render()
+    }
+
+    function showFinal() {
+      qEl.textContent = 'Finished'
+      choicesEl.innerHTML = ''
+      progressEl.textContent = `Completed ${questions.length} questions`
+      resultArea.innerHTML = `<div class="result">You scored ${score} out of ${questions.length}.</div><div style="margin-top:10px"><button id=restart class="btn primary">Restart</button></div>`
+      submitBtn.style.display = 'none'
+      nextBtn.style.display = 'none'
+      document.getElementById('restart').addEventListener('click', () => reset())
+    }
+
+    function reset() {
+      index = 0
+      score = 0
+      scoreEl.textContent = `Score ${score}`
+      render()
+    }
+
+    submitBtn.addEventListener('click', submit)
+    nextBtn.addEventListener('click', next)
+
+    window.addEventListener('keydown', e => {
+      const choices = Array.from(choicesEl.children)
+      if (!choices.length) return
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        const cur = choices.findIndex(c => c.classList.contains('selected'))
+        const nextIndex = cur < choices.length - 1 ? cur + 1 : 0
+        choices[nextIndex].click()
+        e.preventDefault()
+        return
+      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        const cur = choices.findIndex(c => c.classList.contains('selected'))
+        const nextIndex = cur > 0 ? cur - 1 : choices.length - 1
+        choices[nextIndex].click()
+        e.preventDefault()
+        return
+      }
+      if (e.key === 'Enter') {
+        if (submitBtn.style.display !== 'none') submit()
+        else if (nextBtn.style.display !== 'none') next()
+      }
+    })
+
+    render()
+  </script></body>
+</html>
